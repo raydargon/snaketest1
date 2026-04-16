@@ -1,0 +1,56 @@
+- CORE_RISKS:
+  - Real-time gameplay in `Next.js` is feasible, but the game loop must run client-side; trying to couple core movement logic to server rendering would add lag and complexity.
+  - “More fun features” is too open-ended, so scope can sprawl quickly across power-ups, effects, balancing, and art polish.
+  - Randomized barriers can create unwinnable or unfair boards unless generation guarantees a valid path and safe spawn zones.
+  - Special beans with multiple abilities and colors risk becoming hard to understand without clear visual language, duration rules, and stacking behavior.
+  - Pixel-art presentation is feasible, but producing consistent assets and animation polish may take more time than coding the core game.
+  - Difficulty levels can feel arbitrary unless they change well-defined parameters like speed, map density, spawn rates, and scoring.
+
+- MISSING_REQUIREMENTS:
+  - Target platform details: desktop only or also mobile/touch support.
+  - Input behavior: keyboard mapping, pause/resume, restart, accessibility, and focus handling.
+  - Win/lose conditions beyond collision, including whether levels end or gameplay is endless.
+  - Barrier rules: fixed after spawn or dynamic, destructible or not, and whether they can trap food.
+  - Special bean catalog: exact abilities, duration, probability, conflicts, and whether effects stack.
+  - Scoring model: base points, combo logic, difficulty multipliers, leaderboard persistence.
+  - Game state persistence: save high scores locally, per session, or via backend.
+  - Audio requirements: sound effects, music, mute controls.
+  - Art scope: whether pixel assets are custom-made, generated, or placeholder.
+  - README requirement is stated, but no requirement covers deployment target such as `Vercel`.
+
+- TECHNICAL_GAPS:
+  - The draft asks for “a plan” but does not define implementation constraints such as `Canvas` vs DOM grid rendering; this affects performance and complexity.
+  - No architecture boundary is defined between pure game logic and UI, which is important for maintainability and testability.
+  - No mention of deterministic state updates with a fixed tick rate, which is important for predictable snake behavior across devices.
+  - Random generation needs algorithms for valid obstacle placement, food spawning, and difficulty scaling, but the draft does not acknowledge them.
+  - Next.js adds value for app shell, routing, docs, and deployment, but little for the actual game loop; this should be explicitly framed to avoid overengineering.
+  - No testing strategy is implied; core movement, collision, spawn validity, and power-up effects should be unit-tested separately from rendering.
+  - “Git commits” is listed as mandatory, but if the task is only planning, commit requirements are process guidance rather than product requirements.
+
+- ALTERNATIVE_DIRECTIONS:
+  - Use `Next.js` + `Canvas` for rendering; best balance of simplicity and performance, but slightly more manual drawing code.
+  - Use `Next.js` + DOM/CSS grid; easier for simple pixel styling and accessibility, but may become clunky for smooth animation and effects.
+  - Build the game logic as a framework-agnostic TypeScript engine and mount it in `Next.js`; more upfront structure, but easier testing and future portability.
+  - Start with a single-player offline game using `localStorage` for highscores; fastest path to fun, but no cross-device persistence.
+  - Defer advanced features like multiple special bean effects until after a polished core loop; lowers risk, but reduces novelty in the first version.
+
+- QUESTIONS_FOR_USER:
+  - Should the game support only keyboard desktop play, or also touch controls for mobile?
+  - Do you want endless arcade gameplay or stage-based levels with progression?
+  - What exact special bean abilities do you want in version 1, and should effects stack?
+  - Should barriers be purely random, or randomly generated within fairness rules?
+  - Do you want local high scores only, or authenticated online leaderboards?
+  - Is pixel art expected to be custom assets, or are placeholders acceptable initially?
+  - Should difficulty levels be selectable manually, unlock progressively, or both?
+  - Is sound part of the required experience for the first release?
+
+- CANDIDATE_CRITERIA:
+  - Game runs fully client-side in `Next.js` without server dependency for movement updates.
+  - Snake movement, growth, collision detection, and restart behavior work reliably at a fixed tick rate.
+  - Each new game generates barriers that do not overlap the snake spawn area or make food unreachable.
+  - At least `3` difficulty levels adjust clearly defined gameplay parameters.
+  - Special beans spawn with distinct colors and documented effects, and each effect behaves consistently.
+  - Pixel-art visual style is applied consistently to board, snake, food, barriers, and UI.
+  - Score tracking and game-over state are implemented and visible during play.
+  - `README.md` exists at the root and includes setup, usage, configuration, and project structure.
+  - Core game logic is covered by automated tests for movement, collisions, and spawn validity.
