@@ -175,10 +175,10 @@ export function useSnakeGame() {
         return { ...prev, status: 'gameover', highScore: newHighScore };
       }
 
-      let newSnake = [newHead, ...prev.snake];
+      const newSnake = [newHead, ...prev.snake];
       let newScore = prev.score;
       let newFood = prev.food;
-      let newEffects = { ...prev.activeEffects };
+      const newEffects = { ...prev.activeEffects };
       let newSpecialBeans = [...prev.specialBeans];
 
       // Check food collision
