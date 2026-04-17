@@ -104,6 +104,13 @@ export function GameUI({
         </span>
       );
     }
+    if (gameState.activeEffects.speedBoost) {
+      effects.push(
+        <span key="speed" style={{ ...styles.effectBadge, backgroundColor: '#FFFF00', color: '#000' }}>
+          SPEED
+        </span>
+      );
+    }
     return effects.length > 0 ? <div style={styles.effectsContainer}>{effects}</div> : null;
   };
 

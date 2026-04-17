@@ -29,6 +29,7 @@ export interface GameState {
   activeEffects: {
     invincible: boolean;
     slowMotion: boolean;
+    speedBoost: boolean;
   };
 }
 

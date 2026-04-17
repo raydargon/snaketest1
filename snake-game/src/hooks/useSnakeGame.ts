@@ -77,16 +77,19 @@ export function useSnakeGame() {
     highScore: 0,
     status: 'idle',
     difficulty: 'normal',
-    activeEffects: { invincible: false, slowMotion: false },
+    activeEffects: { invincible: false, slowMotion: false, speedBoost: false },
   });
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const effectsRef = useRef<{ invincible: boolean; slowMotion: boolean }>({ invincible: false, slowMotion: false });
+  const effectsRef = useRef<{ invincible: boolean; slowMotion: boolean; speedBoost: boolean }>({ invincible: false, slowMotion: false, speedBoost: false });
 
   const getTickRate = useCallback(() => {
     const baseRate = DIFFICULTY_SETTINGS[gameState.difficulty].speed;
-    return gameState.activeEffects.slowMotion ? baseRate * 1.5 : baseRate;
-  }, [gameState.difficulty, gameState.activeEffects.slowMotion]);
+    let tickRate = baseRate;
+    if (gameState.activeEffects.slowMotion) tickRate *= 1.5;
+    if (gameState.activeEffects.speedBoost) tickRate *= 0.5;
+    return tickRate;
+  }, [gameState.difficulty, gameState.activeEffects.slowMotion, gameState.activeEffects.speedBoost]);
 
   const startGame = useCallback((difficulty: Difficulty = 'normal') => {
     const snake = INITIAL_SNAKE;
@@ -104,10 +107,10 @@ export function useSnakeGame() {
       highScore: parseInt(localStorage.getItem('snakeHighScore') || '0'),
       status: 'playing',
       difficulty,
-      activeEffects: { invincible: false, slowMotion: false },
+      activeEffects: { invincible: false, slowMotion: false, speedBoost: false },
     });
 
-    effectsRef.current = { invincible: false, slowMotion: false };
+    effectsRef.current = { invincible: false, slowMotion: false, speedBoost: false };
   }, []);
 
   const changeDirection = useCallback((newDirection: Direction) => {
@@ -205,10 +208,24 @@ export function useSnakeGame() {
             newEffects.slowMotion = true;
             effectsRef.current.slowMotion = true;
           }
+          if (bean.type === 'speed') {
+            newEffects.speedBoost = true;
+            effectsRef.current.speedBoost = true;
+          }
 
           setTimeout(() => {
-            effectsRef.current = { ...effectsRef.current, [bean.type === 'invincible' ? 'invincible' : 'slowMotion']: false };
-            setGameState((s) => ({ ...s, activeEffects: { ...s.activeEffects, [bean.type === 'invincible' ? 'invincible' : 'slowMotion']: false } }));
+            if (bean.type === 'invincible') {
+              effectsRef.current.invincible = false;
+              setGameState((s) => ({ ...s, activeEffects: { ...s.activeEffects, invincible: false } }));
+            }
+            if (bean.type === 'slow') {
+              effectsRef.current.slowMotion = false;
+              setGameState((s) => ({ ...s, activeEffects: { ...s.activeEffects, slowMotion: false } }));
+            }
+            if (bean.type === 'speed') {
+              effectsRef.current.speedBoost = false;
+              setGameState((s) => ({ ...s, activeEffects: { ...s.activeEffects, speedBoost: false } }));
+            }
           }, duration);
         }
 
